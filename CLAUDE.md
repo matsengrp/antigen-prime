@@ -56,6 +56,18 @@ This workflow ensures proper documentation and tracking of all changes.
 └── Python scripts - Analysis utilities
 ```
 
+## Local Java Setup for Spotless
+CI uses Java 11, which is also the recommended JDK for running Spotless locally.
+The configured `google-java-format` 1.19.2 fails under Java 26 with a `NoSuchMethodError`.
+
+On macOS with Homebrew, install Java 11 and select it for the current shell:
+```bash
+brew install openjdk@11
+export JAVA_HOME=/opt/homebrew/opt/openjdk@11/libexec/openjdk.jdk/Contents/Home
+export PATH="$JAVA_HOME/bin:$PATH"
+```
+On other platforms, set `JAVA_HOME` and `PATH` to an existing Java 11 installation instead.
+
 ## Build and Run Commands
 ```bash
 # Compile and package using Maven
@@ -63,6 +75,12 @@ mvn clean compile
 
 # Run tests
 mvn test
+
+# Check Java formatting
+mvn spotless:check
+
+# Apply Java formatting
+mvn spotless:apply
 
 # Create JAR with dependencies
 mvn package
