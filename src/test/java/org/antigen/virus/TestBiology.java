@@ -39,8 +39,7 @@ public class TestBiology {
     double[] probsC = model.transitionTranversionProbability.get('C');
     assertEquals(expectedTransversionProb, probsC[0], 0.0001); // C->A (transversion)
     assertEquals(expectedTransversionProb, probsC[1], 0.0001); // C->C (no change)
-    assertEquals(
-        2.0 * expectedTransversionProb, probsC[2], 0.0001); // C->G (transversion)
+    assertEquals(2.0 * expectedTransversionProb, probsC[2], 0.0001); // C->G (transversion)
     assertEquals(1.0, probsC[3], 0.0001); // C->T (transition)
 
     // Test nucleotide G (transitions to A, transversions to C and T)
@@ -81,8 +80,7 @@ public class TestBiology {
   public void testCMutationProbabilitiesMatchK80() {
     double[] probabilities = getIndividualProbabilities('C');
 
-    assertArrayEquals(
-        new double[] {1.0 / 7.0, 0.0, 1.0 / 7.0, 5.0 / 7.0}, probabilities, 1e-12);
+    assertArrayEquals(new double[] {1.0 / 7.0, 0.0, 1.0 / 7.0, 5.0 / 7.0}, probabilities, 1e-12);
   }
 
   /** Test individual substitution probabilities for every source nucleotide. */
@@ -112,10 +110,7 @@ public class TestBiology {
         totalProbability += probability;
       }
       assertEquals(
-          "Probabilities must sum to one for " + sourceNucleotide,
-          1.0,
-          totalProbability,
-          1e-12);
+          "Probabilities must sum to one for " + sourceNucleotide, 1.0, totalProbability, 1e-12);
 
       double[] cumulative =
           Biology.K80DNAEvolutionModel.MUTATION.transitionTranversionProbability.get(
