@@ -90,6 +90,8 @@ Before pushing any changes, make sure to run the formatter:
 	mvn spotless:check
 	mvn spotless:apply
 
+CI uses Java 11 for Spotless. If the formatter fails on a newer JDK, follow the [local Java 11 setup](docs/installation/compilation.md#code-formatting-with-spotless).
+
 To run tests:
 
 	mvn test

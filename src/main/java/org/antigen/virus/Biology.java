@@ -115,9 +115,7 @@ public class Biology {
               put('A', new double[] {0, transversionProb, transversionProb + transitionProb, 1.0});
               put(
                   'C',
-                  new double[] {
-                    transversionProb, transversionProb, transversionProb + transitionProb, 1.0
-                  });
+                  new double[] {transversionProb, transversionProb, 2.0 * transversionProb, 1.0});
               put(
                   'G',
                   new double[] {

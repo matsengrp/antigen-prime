@@ -39,10 +39,7 @@ public class TestBiology {
     double[] probsC = model.transitionTranversionProbability.get('C');
     assertEquals(expectedTransversionProb, probsC[0], 0.0001); // C->A (transversion)
     assertEquals(expectedTransversionProb, probsC[1], 0.0001); // C->C (no change)
-    assertEquals(
-        expectedTransversionProb + expectedTransitionProb,
-        probsC[2],
-        0.0001); // C->G (transversion)
+    assertEquals(2.0 * expectedTransversionProb, probsC[2], 0.0001); // C->G (transversion)
     assertEquals(1.0, probsC[3], 0.0001); // C->T (transition)
 
     // Test nucleotide G (transitions to A, transversions to C and T)
@@ -65,7 +62,68 @@ public class TestBiology {
     assertEquals(1.0, probsT[3], 0.0001); // T->T (no change)
   }
 
-  /** Test that mutation sampling respects the transition/transversion ratio */
+  /** Converts cumulative boundaries in [A, C, G, T] order to individual probabilities. */
+  private double[] getIndividualProbabilities(char sourceNucleotide) {
+    double[] cumulative =
+        Biology.K80DNAEvolutionModel.MUTATION.transitionTranversionProbability.get(
+            sourceNucleotide);
+    return new double[] {
+      cumulative[0],
+      cumulative[1] - cumulative[0],
+      cumulative[2] - cumulative[1],
+      cumulative[3] - cumulative[2]
+    };
+  }
+
+  /** Test that cytosine substitutions have the K80 transition and transversion probabilities. */
+  @Test
+  public void testCMutationProbabilitiesMatchK80() {
+    double[] probabilities = getIndividualProbabilities('C');
+
+    assertArrayEquals(new double[] {1.0 / 7.0, 0.0, 1.0 / 7.0, 5.0 / 7.0}, probabilities, 1e-12);
+  }
+
+  /** Test individual substitution probabilities for every source nucleotide. */
+  @Test
+  public void testAllNucleotideProbabilitiesMatchK80() {
+    char[] sourceNucleotides = {'A', 'C', 'G', 'T'};
+    double transversionProb = 1.0 / 7.0;
+    double transitionProb = 5.0 / 7.0;
+    double[][] expectedProbabilities = {
+      {0.0, transversionProb, transitionProb, transversionProb},
+      {transversionProb, 0.0, transversionProb, transitionProb},
+      {transitionProb, transversionProb, 0.0, transversionProb},
+      {transversionProb, transitionProb, transversionProb, 0.0}
+    };
+
+    for (int i = 0; i < sourceNucleotides.length; i++) {
+      char sourceNucleotide = sourceNucleotides[i];
+      double[] probabilities = getIndividualProbabilities(sourceNucleotide);
+      assertArrayEquals(
+          "Incorrect substitution probabilities for " + sourceNucleotide,
+          expectedProbabilities[i],
+          probabilities,
+          1e-12);
+
+      double totalProbability = 0.0;
+      for (double probability : probabilities) {
+        totalProbability += probability;
+      }
+      assertEquals(
+          "Probabilities must sum to one for " + sourceNucleotide, 1.0, totalProbability, 1e-12);
+
+      double[] cumulative =
+          Biology.K80DNAEvolutionModel.MUTATION.transitionTranversionProbability.get(
+              sourceNucleotide);
+      assertEquals(
+          "Final cumulative boundary must be one for " + sourceNucleotide,
+          1.0,
+          cumulative[cumulative.length - 1],
+          1e-12);
+    }
+  }
+
+  /** Test that mutation sampling respects the transition/transversion ratio. */
   @Test
   public void testMutationSampling() {
     Biology.K80DNAEvolutionModel model = Biology.K80DNAEvolutionModel.MUTATION;

@@ -55,6 +55,32 @@ mvn javadoc:javadoc
 mvn versions:display-dependency-updates
 ```
 
+## Code Formatting with Spotless
+
+CI runs Spotless with Java 11, which is also the recommended JDK for local formatting.
+The configured `google-java-format` 1.19.2 fails under Java 26 with a `NoSuchMethodError`, so use Java 11 if you encounter this error.
+
+On macOS with Homebrew, install Java 11 and select it for the current shell:
+
+```bash
+brew install openjdk@11
+export JAVA_HOME=/opt/homebrew/opt/openjdk@11/libexec/openjdk.jdk/Contents/Home
+export PATH="$JAVA_HOME/bin:$PATH"
+```
+
+On other platforms, set `JAVA_HOME` and `PATH` to an existing Java 11 installation instead.
+These environment settings apply only to the current shell and do not change your default JDK.
+
+Run the formatting check from the repository root, or apply the formatter before committing changes:
+
+```bash
+# Check Java formatting
+mvn spotless:check
+
+# Apply Java formatting
+mvn spotless:apply
+```
+
 ## Manual Compilation (Alternative)
 
 If Maven is not available, you can compile manually. However, this requires managing dependencies manually and is not recommended for most users.
